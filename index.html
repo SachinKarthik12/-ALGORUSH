@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALGORUSH</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0a12;
+  --bg2:      #0f0f1e;
+  --bg3:      #141428;
+  --panel:    #12122a;
+  --border:   #1e1e45;
+  --border2:  #2a2a60;
+  --text:     #e0e0ff;
+  --sub:      #7070a0;
+  --glow:     #4f4fff;
+  --cyan:     #00f5ff;
+  --green:    #00ff88;
+  --red:      #ff3355;
+  --orange:   #ff9900;
+  --purple:   #bf00ff;
+  --gold:     #ffd700;
+  --seq: #1a7fff;  --seq-bg: rgba(26,127,255,0.12);
+  --rid: #ff9900;  --rid-bg: rgba(255,153,0,0.12);
+  --log: #00ff88;  --log-bg: rgba(0,255,136,0.12);
+  --puz: #bf00ff;  --puz-bg: rgba(191,0,255,0.12);
+  --pro: #ff3380;  --pro-bg: rgba(255,51,128,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 20px 12px 50px;
+  position: relative; overflow-x: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  pointer-events: none; z-index: 9999;
+}
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background-image: linear-gradient(rgba(79,79,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(79,79,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridMove 20s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes gridMove { to { background-position: 0 40px, 40px 0; } }
+
+.logo-wrap { text-align: center; margin-bottom: 6px; position: relative; z-index: 1; }
+h1.logo {
+  font-family: 'Orbitron', monospace; font-size: 2.4rem; font-weight: 900;
+  letter-spacing: 8px; color: var(--cyan);
+  text-shadow: 0 0 10px var(--cyan), 0 0 30px rgba(0,245,255,0.4), 0 0 60px rgba(0,245,255,0.15);
+  animation: pulseLogo 3s ease-in-out infinite;
+}
+@keyframes pulseLogo {
+  0%,100% { text-shadow: 0 0 10px var(--cyan), 0 0 30px rgba(0,245,255,0.4); }
+  50%      { text-shadow: 0 0 20px var(--cyan), 0 0 50px rgba(0,245,255,0.6), 0 0 80px rgba(0,245,255,0.2); }
+}
+.logo-sub {
+  font-family: 'Orbitron', monospace; font-size: 0.62rem;
+  letter-spacing: 5px; color: var(--sub); text-transform: uppercase; margin-bottom: 16px;
+}
+
+.cat-bar {
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+  margin-bottom: 18px; width: 100%; max-width: 560px; position: relative; z-index: 1;
+}
+.cat-pill {
+  display: flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 4px;
+  font-family: 'Orbitron', monospace; font-size: 0.58rem; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; border: 1px solid; transition: all 0.25s;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+.cat-pill.idle   { opacity: 0.25; }
+.cat-pill.active { opacity: 1; animation: pillPulse 1s ease-in-out infinite; }
+.cat-pill.done   { opacity: 0.5; }
+@keyframes pillPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+.cat-pill.SEQ { color:var(--seq); border-color:var(--seq); background:var(--seq-bg); }
+.cat-pill.RID { color:var(--rid); border-color:var(--rid); background:var(--rid-bg); }
+.cat-pill.LOG { color:var(--log); border-color:var(--log); background:var(--log-bg); }
+.cat-pill.PUZ { color:var(--puz); border-color:var(--puz); background:var(--puz-bg); }
+.cat-pill.PRO { color:var(--pro); border-color:var(--pro); background:var(--pro-bg); }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border2); border-radius: 8px;
+  padding: 26px 24px; width: 100%; max-width: 500px;
+  position: relative; z-index: 1;
+  box-shadow: 0 0 0 1px rgba(79,79,255,0.05), 0 4px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+  animation: cardIn 0.3s ease;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: 0.4;
+}
+.card::after {
+  content: ''; position: absolute; top: -1px; left: -1px;
+  width: 16px; height: 16px;
+  border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); opacity: 0.7;
+}
+@keyframes cardIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+.player-badge {
+  display: inline-block; font-family: 'Orbitron', monospace;
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 3px;
+  color: var(--cyan); border: 1px solid var(--cyan);
+  padding: 4px 14px; border-radius: 2px; background: rgba(0,245,255,0.06);
+  margin-bottom: 14px; text-transform: uppercase;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.start-title { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 5px; letter-spacing: 1px; }
+.start-sub { color: var(--sub); font-size: 0.86rem; margin-bottom: 16px; line-height: 1.5; font-weight: 500; }
+
+.cat-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 18px; }
+.cp-item {
+  border-radius: 4px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; border: 1px solid; letter-spacing: 0.5px;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+.cp-item .cnt { font-size: 0.66rem; opacity: 0.6; font-family: 'Orbitron', monospace; }
+.cp-item.SEQ { background:var(--seq-bg); color:var(--seq); border-color:rgba(26,127,255,0.3); }
+.cp-item.RID { background:var(--rid-bg); color:var(--rid); border-color:rgba(255,153,0,0.3); }
+.cp-item.LOG { background:var(--log-bg); color:var(--log); border-color:rgba(0,255,136,0.3); }
+.cp-item.PUZ { background:var(--puz-bg); color:var(--puz); border-color:rgba(191,0,255,0.3); }
+.cp-item.PRO { background:var(--pro-bg); color:var(--pro); border-color:rgba(255,51,128,0.3); }
+
+input[type="text"] {
+  width: 100%; padding: 11px 14px; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 4px; color: var(--text); font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem; font-weight: 600; outline: none; margin-bottom: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s; letter-spacing: 1px;
+}
+input[type="text"]::placeholder { color: var(--sub); }
+input[type="text"]:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,245,255,0.1), 0 0 12px rgba(0,245,255,0.1); }
+
+.btn-primary {
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, var(--glow), #2020cc);
+  color: #fff; border: none; border-radius: 4px;
+  font-family: 'Orbitron', monospace; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; letter-spacing: 2px; text-transform: uppercase;
+  transition: all 0.2s; position: relative; overflow: hidden;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,79,255,0.4); }
+.btn-primary:active { transform: translateY(0); }
+.btn-ghost {
+  width: 100%; padding: 11px; background: transparent; color: var(--sub);
+  border: 1px solid var(--border2); border-radius: 4px;
+  font-family: 'Orbitron', monospace; font-size: 0.72rem; font-weight: 700;
+  cursor: pointer; margin-top: 9px; letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border); background: rgba(255,255,255,0.03); }
+
+.hud { display: flex; gap: 7px; margin-bottom: 12px; }
+.hud-box { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 7px 5px; text-align: center; }
+.hud-lbl { font-family: 'Orbitron', monospace; font-size: 0.48rem; color: var(--sub); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 2px; }
+.hud-val { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 900; line-height: 1; }
+.hud-val.cyan   { color: var(--cyan); text-shadow: 0 0 8px rgba(0,245,255,0.5); }
+.hud-val.green  { color: var(--green); text-shadow: 0 0 8px rgba(0,255,136,0.5); }
+.hud-val.orange { color: var(--orange); }
+.hud-val.red    { color: var(--red); text-shadow: 0 0 8px rgba(255,51,85,0.5); }
+.hud-val.name   { color: var(--text); font-size: 0.72rem; }
+
+.timer-track { height: 4px; background: var(--bg3); border-radius: 0; margin-bottom: 14px; overflow: hidden; }
+.timer-fill {
+  height: 100%; border-radius: 0;
+  background: linear-gradient(90deg, var(--glow), var(--cyan));
+  transition: width 1s linear, background 0.3s;
+  box-shadow: 0 0 8px rgba(0,245,255,0.6);
+}
+.timer-fill.warn   { background: linear-gradient(90deg, #cc6600, var(--orange)); box-shadow: 0 0 8px rgba(255,153,0,0.6); }
+.timer-fill.danger { background: var(--red); box-shadow: 0 0 8px rgba(255,51,85,0.7); animation: dangerPulse 0.5s ease-in-out infinite; }
+@keyframes dangerPulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+.q-cat-label {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 2px;
+  font-family: 'Orbitron', monospace; font-size: 0.58rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; border: 1px solid;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+.q-cat-label.SEQ { background:var(--seq-bg); color:var(--seq); border-color:rgba(26,127,255,0.4); }
+.q-cat-label.RID { background:var(--rid-bg); color:var(--rid); border-color:rgba(255,153,0,0.4); }
+.q-cat-label.LOG { background:var(--log-bg); color:var(--log); border-color:rgba(0,255,136,0.4); }
+.q-cat-label.PUZ { background:var(--puz-bg); color:var(--puz); border-color:rgba(191,0,255,0.4); }
+.q-cat-label.PRO { background:var(--pro-bg); color:var(--pro); border-color:rgba(255,51,128,0.4); }
+
+.q-text { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.5; margin-bottom: 16px; letter-spacing: 0.3px; }
+
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+.opt {
+  padding: 12px 8px; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 4px; font-family: 'Rajdhani', sans-serif;
+  font-size: 0.92rem; font-weight: 700; color: var(--text);
+  cursor: pointer; transition: all 0.15s; text-align: center; letter-spacing: 0.5px;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+.opt:hover:not(:disabled) { background: rgba(0,245,255,0.08); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(0,245,255,0.15); }
+.opt.correct { background: rgba(0,255,136,0.1); border-color: var(--green); color: var(--green); box-shadow: 0 0 12px rgba(0,255,136,0.2); }
+.opt.wrong   { background: rgba(255,51,85,0.1); border-color: var(--red); color: var(--red); box-shadow: 0 0 12px rgba(255,51,85,0.2); }
+.opt:disabled { cursor: default; }
+
+.feedback { display: flex; justify-content: space-between; align-items: center; min-height: 22px; margin-bottom: 12px; }
+.hint-txt { font-size: 0.76rem; color: var(--sub); font-weight: 500; }
+.result-txt { font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700; }
+.result-txt.ok   { color: var(--green); text-shadow: 0 0 8px rgba(0,255,136,0.5); }
+.result-txt.fail { color: var(--red);   text-shadow: 0 0 8px rgba(255,51,85,0.5); }
+.result-txt.time { color: var(--orange); }
+
+.divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border2), transparent); margin: 14px 0; }
+
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dot { width: 10px; height: 10px; border-radius: 1px; background: var(--border2); transition: all 0.3s; transform: rotate(45deg); }
+.dot.active { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); animation: dotPulse 1s ease-in-out infinite; }
+.dot.ok     { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.dot.fail   { background: var(--red); box-shadow: 0 0 4px var(--red); }
+@keyframes dotPulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.score-ring {
+  width: 120px; height: 120px; border-radius: 50%;
+  border: 2px solid var(--cyan);
+  background: radial-gradient(circle, rgba(0,245,255,0.08) 0%, transparent 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  box-shadow: 0 0 20px rgba(0,245,255,0.2), inset 0 0 20px rgba(0,245,255,0.05);
+  position: relative;
+}
+.score-ring::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid rgba(0,245,255,0.2); }
+.score-big { font-family: 'Orbitron', monospace; font-size: 2.4rem; font-weight: 900; color: var(--cyan); line-height: 1; text-shadow: 0 0 15px rgba(0,245,255,0.6); }
+.score-of  { font-family: 'Orbitron', monospace; font-size: 0.55rem; color: var(--sub); letter-spacing: 2px; }
+.rank { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 900; text-align: center; color: var(--gold); letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,215,0,0.4); margin-bottom: 6px; }
+.remark { text-align: center; color: var(--sub); font-size: 0.9rem; line-height: 1.5; margin-bottom: 18px; font-weight: 600; }
+
+.cat-bd { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 18px; }
+.cbd-item { border-radius: 4px; padding: 8px 11px; border: 1px solid; clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%); }
+.cbd-item .cbd-name { font-family: 'Orbitron', monospace; font-size: 0.52rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 3px; }
+.cbd-item .cbd-score { font-family: 'Orbitron', monospace; font-size: 1.1rem; font-weight: 900; }
+.cbd-item.SEQ { background:var(--seq-bg); color:var(--seq); border-color:rgba(26,127,255,0.3); }
+.cbd-item.RID { background:var(--rid-bg); color:var(--rid); border-color:rgba(255,153,0,0.3); }
+.cbd-item.LOG { background:var(--log-bg); color:var(--log); border-color:rgba(0,255,136,0.3); }
+.cbd-item.PUZ { background:var(--puz-bg); color:var(--puz); border-color:rgba(191,0,255,0.3); }
+.cbd-item.PRO { background:var(--pro-bg); color:var(--pro); border-color:rgba(255,51,128,0.3); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="logo-wrap">
+  <h1 class="logo">⚡ ALGORUSH</h1>
+  <div class="logo-sub">Math · Logic · Puzzles · Patterns</div>
+</div>
+
+<div class="cat-bar">
+  <div class="cat-pill SEQ idle" id="pill_SEQ">🔢 SEQ</div>
+  <div class="cat-pill RID idle" id="pill_RID">🧩 RIDDLE</div>
+  <div class="cat-pill LOG idle" id="pill_LOG">🧠 LOGIC</div>
+  <div class="cat-pill PUZ idle" id="pill_PUZ">💡 PUZZLE</div>
+  <div class="cat-pill PRO idle" id="pill_PRO">🎲 PROB</div>
+</div>
+
+<!-- START -->
+<div class="card" id="startScreen">
+  <div class="player-badge" id="playerBadge">▸ PLAYER #1 · SET A</div>
+  <div class="start-title">INITIALIZING PLAYER</div>
+  <div class="start-sub">10 questions · 5 categories · 20 sec per question. Each player gets a unique set!</div>
+  <div class="cat-preview">
+    <div class="cp-item SEQ">🔢 Sequence <span class="cnt">2 QS</span></div>
+    <div class="cp-item RID">🧩 Riddle <span class="cnt">2 QS</span></div>
+    <div class="cp-item LOG">🧠 Logic <span class="cnt">2 QS</span></div>
+    <div class="cp-item PUZ">💡 Puzzle <span class="cnt">2 QS</span></div>
+    <div class="cp-item PRO">🎲 Prob <span class="cnt">2 QS</span></div>
+  </div>
+  <input type="text" id="nameInput" placeholder="ENTER CALLSIGN" maxlength="20" autocomplete="off">
+  <button class="btn-primary" onclick="startGame()">▶ LAUNCH GAME</button>
+</div>
+
+<!-- GAME -->
+<div class="card hidden" id="gameScreen">
+  <div class="hud">
+    <div class="hud-box"><div class="hud-lbl">Player</div><div class="hud-val name" id="hudName">—</div></div>
+    <div class="hud-box"><div class="hud-lbl">Score</div><div class="hud-val green" id="hudScore">0</div></div>
+    <div class="hud-box"><div class="hud-lbl">Quest</div><div class="hud-val cyan" id="hudQ">1/10</div></div>
+    <div class="hud-box"><div class="hud-lbl">Time</div><div class="hud-val orange" id="hudTime">20</div></div>
+  </div>
+  <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+  <div class="q-cat-label SEQ" id="qCatLabel">🔢 Sequence</div>
+  <div class="q-text" id="qText"></div>
+  <div class="opts" id="optsDiv"></div>
+  <div class="feedback">
+    <div class="hint-txt" id="hintTxt"></div>
+    <div class="result-txt" id="resultTxt"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="dots" id="dotsDiv"></div>
+</div>
+
+<!-- END -->
+<div class="card hidden" id="endScreen">
+  <div class="score-ring">
+    <div class="score-big" id="finalScore">0</div>
+    <div class="score-of">OUT OF 10</div>
+  </div>
+  <div class="rank" id="finalRank">🏆 GRANDMASTER</div>
+  <div class="remark" id="finalRemark"></div>
+  <div class="cat-bd" id="catBd"></div>
+  <button class="btn-primary" onclick="nextPlayer()">👤 NEXT PLAYER</button>
+  <button class="btn-ghost" onclick="goHome()">↺ RESTART ALL</button>
+</div>
+
+<script>
+const CATS = {
+  SEQ:{label:"Sequence",icon:"🔢"},RID:{label:"Riddle",icon:"🧩"},
+  LOG:{label:"Logic",icon:"🧠"},PUZ:{label:"Puzzle",icon:"💡"},PRO:{label:"Probability",icon:"🎲"}
+};
+const CAT_ORDER = ["SEQ","RID","LOG","PUZ","PRO"];
+
+const POOL = {
+  SEQ:[
+    {q:"2, 4, 8, 16, ...?",       o:["20","24","32","36"],         a:"32",   h:"Multiply by 2"},
+    {q:"1, 1, 2, 3, 5, 8, ...?",  o:["11","12","13","14"],         a:"13",   h:"Add last two numbers"},
+    {q:"3, 6, 9, 12, ...?",       o:["14","15","18","21"],         a:"15",   h:"Add 3 each time"},
+    {q:"5, 10, 20, 40, ...?",     o:["60","70","80","90"],         a:"80",   h:"Double each term"},
+    {q:"1, 4, 9, 16, ...?",       o:["20","24","25","30"],         a:"25",   h:"Perfect squares"},
+    {q:"10, 9, 8, 7, ...?",       o:["5","6","4","3"],             a:"6",    h:"Subtract 1 each time"},
+    {q:"2, 6, 12, 20, ...?",      o:["28","30","32","36"],         a:"30",   h:"Differences: +4,+6,+8,+10"},
+    {q:"7, 14, 21, ...?",         o:["25","28","30","35"],         a:"28",   h:"Multiples of 7"},
+    {q:"4, 16, 64, ...?",         o:["128","196","256","512"],     a:"256",  h:"Multiply by 4"},
+    {q:"1, 3, 6, 10, ...?",       o:["12","15","18","20"],         a:"15",   h:"Triangular numbers"},
+    {q:"2, 3, 5, 7, ...?",        o:["9","10","11","13"],          a:"11",   h:"Prime numbers"},
+    {q:"1, 2, 4, 7, ...?",        o:["10","11","12","13"],         a:"11",   h:"Differences: +1,+2,+3,+4"},
+    {q:"8, 27, 64, ...?",         o:["100","125","144","216"],     a:"125",  h:"Perfect cubes"},
+    {q:"3, 9, 27, ...?",          o:["54","81","72","90"],         a:"81",   h:"Multiply by 3"},
+    {q:"100, 90, 80, ...?",       o:["60","65","70","75"],         a:"70",   h:"Subtract 10"},
+    {q:"11, 22, 44, ...?",        o:["66","77","88","99"],         a:"88",   h:"Multiply by 2"},
+    {q:"2, 5, 10, 17, ...?",      o:["24","25","26","27"],         a:"26",   h:"Differences: +3,+5,+7,+9"},
+    {q:"1, 5, 13, 25, ...?",      o:["30","35","41","45"],         a:"41",   h:"Differences: +4,+8,+12,+16"},
+    {q:"6, 12, 18, ...?",         o:["20","24","30","36"],         a:"24",   h:"Add 6 each time"},
+    {q:"9, 8, 7, 6, ...?",        o:["4","5","3","2"],             a:"5",    h:"Count down by 1"},
+  ],
+  RID:[
+    {q:"Yesterday I was 20, next year 23. What happened?",    o:["Lie","Birthday","Wrong","Joke"],        a:"Birthday",   h:"My birthday is today!"},
+    {q:"Double me and subtract 6 = 10. What am I?",           o:["6","8","12","16"],                     a:"8",          h:"Work backwards from 10"},
+    {q:"I have keys but no locks. What am I?",                o:["Piano","Car","Door","Safe"],           a:"Piano",      h:"Musical instrument"},
+    {q:"I have a face but no eyes. What am I?",               o:["Clock","Mask","Robot","Ball"],         a:"Clock",      h:"Hangs on the wall"},
+    {q:"I get wetter as I dry. What am I?",                   o:["Towel","Rain","Water","Sun"],          a:"Towel",      h:"Used after a shower"},
+    {q:"Always full but never eats. What am I?",              o:["Plate","River","Moon","Bag"],          a:"Moon",       h:"Shines at night"},
+    {q:"I have hands but cannot clap. What am I?",            o:["Clock","Baby","Robot","Teacher"],      a:"Clock",      h:"Tells the time"},
+    {q:"I have no legs but I run. What am I?",                o:["Water","Dog","Car","Man"],             a:"Water",      h:"Flows in rivers"},
+    {q:"I have 4 legs but cannot walk. What am I?",           o:["Chair","Dog","Table","Horse"],         a:"Chair",      h:"You sit on me"},
+    {q:"Always in front of you but can't be seen. What?",     o:["Future","Past","Now","Time"],          a:"Future",     h:"Yet to come"},
+    {q:"I can fly without wings. What am I?",                 o:["Time","Cloud","Plane","Bird"],         a:"Time",       h:"It passes quickly"},
+    {q:"I have a neck but no head. What am I?",               o:["Bottle","Shirt","Tree","Animal"],      a:"Bottle",     h:"Holds liquids"},
+    {q:"Catch me but not throw me. What am I?",               o:["Cold","Ball","Air","Wind"],            a:"Cold",       h:"Achoo!"},
+    {q:"I have one eye but cannot see. What am I?",           o:["Needle","Cyclops","Camera","Storm"],   a:"Needle",     h:"Used for sewing"},
+    {q:"I only go up, never down. What am I?",                o:["Age","Ball","Lift","Price"],           a:"Age",        h:"Each birthday +1"},
+    {q:"I have teeth but cannot bite. What am I?",            o:["Comb","Dog","Shark","Lion"],           a:"Comb",       h:"For your hair"},
+    {q:"Break me and I work better. What am I?",              o:["Egg","Glass","Stone","Metal"],         a:"Egg",        h:"Used in cooking"},
+    {q:"Tall when young, short when old. What am I?",         o:["Candle","Tree","Man","Stick"],         a:"Candle",     h:"I melt away"},
+    {q:"When spoken I am broken. What am I?",                 o:["Silence","Glass","Paper","Rule"],      a:"Silence",    h:"Shhhh..."},
+    {q:"Many holes but holds water. What am I?",              o:["Sponge","Net","Cloth","Wall"],         a:"Sponge",     h:"Used for washing"},
+  ],
+  LOG:[
+    {q:"Father's age = twice 20. How old?",                         o:["30","35","40","45"],             a:"40",    h:"Double 20"},
+    {q:"5 sisters each have 1 brother. Total siblings?",            o:["5","6","7","10"],                a:"6",     h:"All share the same brother"},
+    {q:"If 5x = 20, find x.",                                       o:["2","3","4","5"],                 a:"4",     h:"Divide both sides by 5"},
+    {q:"What is 7 × 6?",                                            o:["36","40","42","48"],             a:"42",    h:"7 sixes"},
+    {q:"What is 9²?",                                               o:["72","81","90","99"],             a:"81",    h:"9 × 9"},
+    {q:"What is 10% of 300?",                                       o:["10","20","30","40"],             a:"30",    h:"Move decimal left"},
+    {q:"What is 100 ÷ 4?",                                          o:["20","25","30","40"],             a:"25",    h:"Divide evenly"},
+    {q:"What is 8 + 12?",                                           o:["18","20","22","24"],             a:"20",    h:"Simple addition"},
+    {q:"What is 15 × 2?",                                           o:["20","25","30","35"],             a:"30",    h:"Double 15"},
+    {q:"What is 50 − 20?",                                          o:["20","25","30","35"],             a:"30",    h:"Subtract"},
+    {q:"What is 12 × 3?",                                           o:["30","32","36","40"],             a:"36",    h:"Triple 12"},
+    {q:"What is 60 ÷ 5?",                                           o:["10","11","12","13"],             a:"12",    h:"5 × 12 = 60"},
+    {q:"What is 7 + 8?",                                            o:["13","14","15","16"],             a:"15",    h:"Count up from 7"},
+    {q:"What is 6 × 6?",                                            o:["30","32","36","40"],             a:"36",    h:"Six sixes"},
+    {q:"What is 90 ÷ 9?",                                           o:["8","9","10","11"],               a:"10",    h:"9 × 10 = 90"},
+    {q:"What is 11 × 11?",                                          o:["111","121","131","141"],         a:"121",   h:"11 squared"},
+    {q:"What is half of 50?",                                       o:["20","25","30","35"],             a:"25",    h:"Divide by 2"},
+    {q:"3 cats, 3 rats, 3 minutes. 1 cat catches 1 rat in?",       o:["1 min","2 min","3 min","6 min"], a:"3 min", h:"Same rate per cat"},
+    {q:"What is 10% of 200?",                                       o:["10","20","30","40"],             a:"20",    h:"Divide 200 by 10"},
+    {q:"What is 7 × 8?",                                            o:["48","54","56","64"],             a:"56",    h:"7 eights"},
+  ],
+  PUZ:[
+    {q:"3 switches, 3 bulbs, 1 visit. How to match all?",             o:["Random","Ask someone","Feel for heat","Impossible"], a:"Feel for heat", h:"On bulb gets warm"},
+    {q:"Wolf, goat & cabbage crossing. Who crosses first?",           o:["Wolf","Goat","Cabbage","All"],                      a:"Goat",          h:"Goat alone causes trouble"},
+    {q:"Odd one out: Apple, Banana, Carrot?",                         o:["Apple","Banana","Carrot","None"],                   a:"Carrot",        h:"One is a vegetable"},
+    {q:"A, C, E, ...?",                                               o:["F","G","H","I"],                                   a:"G",             h:"Skip every other letter"},
+    {q:"Once in a minute, twice in a moment, never in 1000 years?",  o:["M","N","E","T"],                                   a:"M",             h:"Count M in each word"},
+    {q:"Odd one out: 2, 3, 5, 9?",                                    o:["2","3","5","9"],                                   a:"9",             h:"Three are prime numbers"},
+    {q:"Find next: 1, 3, 7, 15, ...?",                                o:["20","25","31","32"],                               a:"31",            h:"Double and add 1"},
+    {q:"Missing: B, D, F, ...?",                                      o:["G","H","I","J"],                                   a:"H",             h:"Every second letter"},
+    {q:"Odd one out: Dog, Cat, Tiger, Car?",                          o:["Dog","Cat","Tiger","Car"],                         a:"Car",           h:"One isn't an animal"},
+    {q:"Which has an even number of letters?",                        o:["Ball","Tree","Car","Pen"],                         a:"Tree",          h:"T-R-E-E = 4 letters"},
+    {q:"Heavier: 1 kg feathers or 1 kg stones?",                     o:["Feathers","Stones","Same","Depends"],              a:"Same",          h:"Both are 1 kilogram"},
+    {q:"Odd one out: Red, Blue, Green, Chair?",                       o:["Red","Blue","Green","Chair"],                      a:"Chair",         h:"Three are colours"},
+    {q:"Find next: 2, 5, 11, ...?",                                   o:["18","20","23","25"],                               a:"23",            h:"Differences double"},
+    {q:"Missing: 1, 4, 12, ...?",                                     o:["20","24","36","48"],                               a:"36",            h:"Multiply by 3"},
+    {q:"Odd one out: Sun, Moon, Star, Rock?",                         o:["Sun","Moon","Star","Rock"],                        a:"Rock",          h:"One isn't in the sky"},
+    {q:"Always spelled wrong in dictionaries?",                       o:["Wrong","Incorrectly","Mistake","Error"],           a:"Incorrectly",   h:"Read the question!"},
+    {q:"Odd one out: Bus, Train, Car, Apple?",                        o:["Bus","Train","Car","Apple"],                       a:"Apple",         h:"Three are vehicles"},
+    {q:"Missing: 5, 10, 20, ...?",                                    o:["25","30","40","50"],                               a:"40",            h:"Double each term"},
+    {q:"Find next: 3, 5, 9, 17, ...?",                                o:["25","33","31","35"],                               a:"33",            h:"Differences: ×2 pattern"},
+    {q:"Odd one out: Gold, Silver, Iron, Banana?",                    o:["Gold","Silver","Iron","Banana"],                   a:"Banana",        h:"Three are metals"},
+  ],
+  PRO:[
+    {q:"Probability of even number on a die?",             o:["1/6","2/6","3/6","4/6"],     a:"3/6",  h:"Even: 2,4,6"},
+    {q:"Probability of rolling less than 3?",              o:["1/6","2/6","3/6","4/6"],     a:"2/6",  h:"Only 1 and 2"},
+    {q:"Probability of rolling a 1?",                      o:["1/6","2/6","3/6","4/6"],     a:"1/6",  h:"One face out of six"},
+    {q:"Probability of heads on a coin flip?",             o:["1/2","1/3","1/4","2/3"],     a:"1/2",  h:"Two equal outcomes"},
+    {q:"Probability of odd number on a die?",              o:["1/6","2/6","3/6","4/6"],     a:"3/6",  h:"Odd: 1,3,5"},
+    {q:"Probability of prime number on a die?",            o:["1/6","2/6","3/6","4/6"],     a:"3/6",  h:"Primes: 2,3,5"},
+    {q:"Probability of rolling greater than 4?",           o:["1/6","2/6","3/6","4/6"],     a:"2/6",  h:"Only 5 and 6"},
+    {q:"3 red, 2 blue balls. Probability of red?",         o:["3/5","2/5","1/5","4/5"],     a:"3/5",  h:"3 out of 5 total"},
+    {q:"Probability of tails on a coin flip?",             o:["1/2","1/3","1/4","2/3"],     a:"1/2",  h:"Fair coin: two outcomes"},
+    {q:"Pick even from 1–10. Probability?",                o:["4/10","5/10","6/10","7/10"], a:"5/10", h:"Even: 2,4,6,8,10"},
+    {q:"2 red, 3 blue balls. Probability of blue?",        o:["2/5","3/5","1/5","4/5"],     a:"3/5",  h:"3 blue out of 5"},
+    {q:"Probability of NOT rolling a 6?",                  o:["4/6","5/6","3/6","2/6"],     a:"5/6",  h:"Everything except 6"},
+    {q:"Flip coin twice. Probability of two heads?",       o:["1/2","1/3","1/4","1/8"],     a:"1/4",  h:"1/2 × 1/2"},
+    {q:"Probability of a factor of 6 on a die?",           o:["2/6","3/6","4/6","5/6"],     a:"4/6",  h:"Factors: 1,2,3,6"},
+    {q:"Probability of rolling a number > 2?",             o:["2/6","3/6","4/6","5/6"],     a:"4/6",  h:"3,4,5,6 qualify"},
+    {q:"5 red, 5 blue balls. Probability of red?",         o:["1/4","1/3","1/2","2/3"],     a:"1/2",  h:"Equal numbers"},
+    {q:"Two coins: at least one head?",                    o:["1/4","1/2","3/4","1"],       a:"3/4",  h:"HH,HT,TH qualify"},
+    {q:"Probability of rolling 2 or 4?",                   o:["1/6","2/6","3/6","4/6"],     a:"2/6",  h:"Two favourable outcomes"},
+    {q:"Pick multiple of 5 from 1–20?",                    o:["3/20","4/20","5/20","6/20"], a:"4/20", h:"5,10,15,20 = four"},
+    {q:"Probability of rolling 3 or less?",                o:["1/6","2/6","3/6","4/6"],     a:"3/6",  h:"1,2,3 qualify"},
+  ]
+};
+
+// 10 sets × 2 questions per category = 10 questions per player
+function buildSets() {
+  let sets = [];
+  for (let s = 0; s < 10; s++) sets.push([]);
+  CAT_ORDER.forEach(cat => {
+    let qs = POOL[cat];
+    for (let s = 0; s < 10; s++) {
+      let slice = qs.slice(s * 2, s * 2 + 2).map(q => ({ ...q, cat }));
+      sets[s].push(...slice);
+    }
+  });
+  return sets;
+}
+const SETS = buildSets();
+const SET_LABELS = ["A","B","C","D","E","F","G","H","I","J"];
+
+let playerNumber=1, playerName="";
+let questions=[], qIndex=0, score=0;
+let timeLeft=20, timer=null;
+let catScores={}, catTotals={};
+
+function getPlayerNum() {
+  let n = parseInt(localStorage.getItem("ar_n")||"0") + 1;
+  localStorage.setItem("ar_n", n); return n;
+}
+function setIdx(pn) { return (pn-1) % 10; }
+function shuffle(arr) {
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+window.onload = () => { playerNumber=getPlayerNum(); refreshBadge(); setPills("none"); };
+
+function refreshBadge() {
+  let si=setIdx(playerNumber);
+  document.getElementById("playerBadge").textContent=`▸ PLAYER #${playerNumber} · SET ${SET_LABELS[si]}`;
+}
+
+function setPills(activeCat) {
+  CAT_ORDER.forEach(c => {
+    let el=document.getElementById("pill_"+c);
+    el.className="cat-pill "+c+(c===activeCat?" active":" idle");
+  });
+}
+
+function startGame() {
+  playerName=document.getElementById("nameInput").value.trim()||"GHOST";
+  let si=setIdx(playerNumber);
+  questions=[];
+  CAT_ORDER.forEach(cat => {
+    let block=SETS[si].filter(q=>q.cat===cat);
+    questions.push(...shuffle(block));
+  });
+  score=0; qIndex=0;
+  catScores={SEQ:0,RID:0,LOG:0,PUZ:0,PRO:0};
+  catTotals={SEQ:0,RID:0,LOG:0,PUZ:0,PRO:0};
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+  document.getElementById("hudName").textContent=playerName.slice(0,8).toUpperCase();
+  buildDots(); loadQ();
+}
+
+function buildDots() {
+  let d=document.getElementById("dotsDiv"); d.innerHTML="";
+  for(let i=0;i<10;i++){
+    let el=document.createElement("div");
+    el.className="dot"+(i===0?" active":""); el.id="dot"+i; d.appendChild(el);
+  }
+}
+
+function updateDot(i,cls) {
+  let el=document.getElementById("dot"+i);
+  if(el) el.className="dot "+cls;
+  if(i+1<10){let nx=document.getElementById("dot"+(i+1)); if(nx) nx.className="dot active";}
+}
+
+function loadQ() {
+  clearInterval(timer); timeLeft=20;
+  let q=questions[qIndex], cat=q.cat, ci=CATS[cat];
+  CAT_ORDER.forEach(c=>{
+    let el=document.getElementById("pill_"+c);
+    let catIdx=CAT_ORDER.indexOf(c), curIdx=CAT_ORDER.indexOf(cat);
+    if(c===cat) el.className="cat-pill "+c+" active";
+    else if(catIdx<curIdx) el.className="cat-pill "+c+" done";
+    else el.className="cat-pill "+c+" idle";
+  });
+  document.getElementById("hintTxt").textContent="";
+  document.getElementById("resultTxt").textContent="";
+  document.getElementById("hudScore").textContent=score;
+  document.getElementById("hudQ").textContent=`${qIndex+1}/10`;
+  document.getElementById("hudTime").textContent="20";
+  document.getElementById("timerFill").style.width="100%";
+  document.getElementById("timerFill").className="timer-fill";
+  let lbl=document.getElementById("qCatLabel");
+  lbl.textContent=ci.icon+" "+ci.label; lbl.className="q-cat-label "+cat;
+  document.getElementById("qText").textContent=q.q;
+  let opts=shuffle(q.o);
+  document.getElementById("optsDiv").innerHTML=opts.map(o=>`<button class="opt" onclick="check(this,'${o.replace(/'/g,"&#39;")}')">${o}</button>`).join("");
+  catTotals[cat]++;
+  timer=setInterval(tick,1000);
+}
+
+function tick() {
+  timeLeft--;
+  document.getElementById("hudTime").textContent=timeLeft;
+  let pct=(timeLeft/20)*100;
+  let fill=document.getElementById("timerFill");
+  fill.style.width=pct+"%";
+  if(timeLeft<=5) fill.className="timer-fill danger";
+  else if(timeLeft<=10) fill.className="timer-fill warn";
+  if(timeLeft===13) document.getElementById("hintTxt").textContent="⚡ "+questions[qIndex].h;
+  if(timeLeft<=0){
+    clearInterval(timer); disableOpts(); beep(180);
+    let r=document.getElementById("resultTxt");
+    r.textContent="⏰ TIMED OUT"; r.className="result-txt time";
+    updateDot(qIndex,"fail"); setTimeout(nextQ,1200);
+  }
+}
+
+function check(btn,ans) {
+  clearInterval(timer); disableOpts();
+  let q=questions[qIndex], r=document.getElementById("resultTxt");
+  if(ans===q.a){
+    btn.classList.add("correct"); score++; catScores[q.cat]++;
+    beep(880); r.textContent="✅ CORRECT"; r.className="result-txt ok"; updateDot(qIndex,"ok");
+  } else {
+    btn.classList.add("wrong");
+    document.querySelectorAll(".opt").forEach(b=>{if(b.textContent===q.a)b.classList.add("correct");});
+    beep(200); r.textContent="❌ WRONG"; r.className="result-txt fail"; updateDot(qIndex,"fail");
+  }
+  setTimeout(nextQ,1300);
+}
+
+function disableOpts(){document.querySelectorAll(".opt").forEach(b=>b.disabled=true);}
+function nextQ(){qIndex++;if(qIndex<10)loadQ();else endGame();}
+
+function beep(freq){
+  try{
+    let ctx=new(window.AudioContext||window.webkitAudioContext)();
+    let o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=freq; o.type="square";
+    o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.08,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.2);
+    o.start(); o.stop(ctx.currentTime+0.2);
+  }catch(e){}
+}
+
+function endGame(){
+  CAT_ORDER.forEach(c=>{let el=document.getElementById("pill_"+c);el.className="cat-pill "+c+" done";});
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.remove("hidden");
+  document.getElementById("finalScore").textContent=score;
+  let p=score/10, rank, remark;
+  if(p>=0.9)      {rank="🏆 GRANDMASTER"; remark="Flawless execution. You are a true AlgoRush champion.";}
+  else if(p>=0.7) {rank="🥇 EXPERT";      remark="Outstanding performance. Elite logic and pattern skills.";}
+  else if(p>=0.5) {rank="🥈 ADVANCED";    remark="Strong showing. A few more rounds and you'll be unstoppable.";}
+  else if(p>=0.3) {rank="🥉 INTERMEDIATE";remark="Solid effort. Keep training to sharpen those skills.";}
+  else            {rank="🎮 ROOKIE";       remark="Good start. Every master was once a beginner.";}
+  document.getElementById("finalRank").textContent=rank;
+  document.getElementById("finalRemark").textContent=remark;
+  let bd=document.getElementById("catBd"); bd.innerHTML="";
+  CAT_ORDER.forEach(c=>{
+    let ci=CATS[c], el=document.createElement("div");
+    el.className="cbd-item "+c;
+    el.innerHTML=`<div class="cbd-name">${ci.icon} ${ci.label}</div><div class="cbd-score">${catScores[c]} / ${catTotals[c]}</div>`;
+    bd.appendChild(el);
+  });
+}
+
+function nextPlayer(){
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+  document.getElementById("nameInput").value="";
+  playerNumber=getPlayerNum(); refreshBadge(); setPills("none");
+}
+function goHome(){localStorage.removeItem("ar_n");location.reload();}
+</script>
+</body>
+</html>
